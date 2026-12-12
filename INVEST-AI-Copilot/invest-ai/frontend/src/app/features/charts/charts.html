@@ -1,0 +1,70 @@
+<h1>Gráficos</h1>
+
+@if (error(); as message) {
+  <p class="alert error" role="alert"><mat-icon aria-hidden="true">error</mat-icon> {{ message }}</p>
+}
+
+@if (instruments().length === 0 && !error()) {
+  <p class="alert info" role="status">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    Nenhum instrumento com candles. Rode <code>make seed-demo</code> (dados DEMO sintéticos) ou configure
+    <code>BRAPI_TOKEN</code> e rode <code>make backfill</code>.
+  </p>
+} @else {
+  <mat-form-field class="picker">
+    <mat-label>Instrumento</mat-label>
+    <mat-select [value]="selectedId()" (selectionChange)="select($event.value)">
+      @for (i of instruments(); track i.id) {
+        <mat-option [value]="i.id">{{ i.ticker }} — {{ i.name }}{{ i.is_demo ? ' (DEMO)' : '' }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+}
+
+@if (data(); as d) {
+  @if (d.is_demo) {
+    <p class="alert demo" role="status">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <strong>DEMO</strong> — dados sintéticos gerados por fixture; não são cotações reais.
+    </p>
+  }
+  @if (d.freshness.status === 'STALE') {
+    <p class="alert error" role="alert">
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      <strong>DADOS OBSOLETOS</strong> — último candle há {{ d.freshness.age_days }} dias (limite
+      {{ d.freshness.max_age_days }}). Nenhum sinal deve depender destes dados.
+    </p>
+  }
+  @if (d.freshness.status === 'EMPTY') {
+    <p class="alert info" role="status"><mat-icon aria-hidden="true">block</mat-icon> Sem candles disponíveis.</p>
+  }
+
+  <div #chartHost class="chart" role="img" [attr.aria-label]="'Gráfico de candles diários de ' + d.ticker"></div>
+
+  <section class="provenance" aria-label="Proveniência dos dados">
+    <h2>Origem e qualidade dos dados</h2>
+    <dl>
+      <dt>Ativo</dt><dd>{{ d.ticker }} (candles diários, EOD)</dd>
+      <dt>Origem</dt><dd>{{ d.providers.join(', ') || '—' }}{{ d.is_demo ? ' — DEMO sintético' : '' }}</dd>
+      <dt>Posição no tempo (as_of)</dt><dd>{{ asOf() }}</dd>
+      <dt>Último candle</dt><dd>{{ d.last_bar_date ?? '—' }}</dd>
+      <dt>Disponível desde</dt><dd>{{ availableAt() }}</dd>
+      <dt>Atraso vs. as_of</dt><dd>{{ delayText() }} (dado de fim de dia, não é tempo real)</dd>
+      <dt>Frescor</dt>
+      <dd>
+        <mat-icon aria-hidden="true">{{ d.freshness.status === 'FRESH' ? 'check_circle' : 'error' }}</mat-icon>
+        {{ d.freshness.status === 'FRESH' ? 'ATUAL' : d.freshness.status === 'STALE' ? 'OBSOLETO' : 'SEM DADOS' }}
+      </dd>
+      <dt>Qualidade</dt>
+      <dd>{{ suspectCount() }} candles suspeitos sinalizados; {{ d.excluded_invalid }} inválidos excluídos</dd>
+      <dt>Licença / uso</dt><dd>{{ d.license_scope }}</dd>
+    </dl>
+    @if (d.price_basis_note) {
+      <p class="alert info" role="note"><mat-icon aria-hidden="true">info</mat-icon> {{ d.price_basis_note }}</p>
+    }
+  </section>
+}
+
+@if (loading()) {
+  <p role="status">Carregando…</p>
+}

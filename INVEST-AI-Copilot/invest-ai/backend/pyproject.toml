@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invest-ai-backend"
+version = "0.2.0"
+description = "INVEST AI — monólito modular (FastAPI, Celery, PostgreSQL/pgvector)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi==0.167.0",
+  "uvicorn[standard]==0.56.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "sqlalchemy==2.1.10",
+  "alembic==1.20.1",
+  "psycopg[binary]==3.3.10",
+  "celery==5.7.0",
+  "redis==8.2.0",
+  "httpx==0.29.0",
+  "tenacity==9.2.1",
+  "pgvector==0.5.1",
+  "tzdata==2026.6",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.7",
+  "mypy==2.4.1",
+  "respx==0.23.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: exige serviços reais (PostgreSQL/Redis); habilitado com INTEGRATION_TESTS=1",
+  "live: exige credenciais/rede reais; habilitado com LIVE_PROVIDER_TESTS=1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Migrações autogeradas pelo Alembic (revisadas manualmente) ficam fora do lint/format.
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "DTZ", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S107", "S608", "DTZ011", "RUF005"]
+"migrations/**" = ["S608"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "pgvector.*"]
+ignore_missing_imports = true

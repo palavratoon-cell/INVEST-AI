@@ -1,0 +1,28 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.container {
+  flex: 1;
+}
+
+.sidenav {
+  width: 248px;
+}
+
+.content {
+  padding: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.phase {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+a.active {
+  background: rgba(11, 61, 145, 0.12);
+}

@@ -1,0 +1,51 @@
+<h1>Visão geral</h1>
+
+<div class="grid">
+  <mat-card appearance="outlined">
+    <mat-card-header><mat-card-title>Modo de operação</mat-card-title></mat-card-header>
+    <mat-card-content>
+      @if (status(); as s) {
+        <p><strong>Modo:</strong> {{ s.trading_mode }} (simulação)</p>
+        <p><strong>Origem dos dados:</strong> {{ s.data_source_mode === 'PROVIDER' ? 'Fornecedor (BRAPI, EOD atrasado)' : 'DEMO (fixtures sintéticas)' }}</p>
+        <p><strong>Frequência:</strong> {{ s.market_data_mode }}</p>
+        <p><strong>Hora do servidor:</strong> {{ serverTime() }} ({{ s.market_timezone }})</p>
+        <p><strong>Negociação real:</strong> desabilitada</p>
+      } @else {
+        <p class="muted">{{ statusError() ?? 'Carregando…' }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header><mat-card-title>Salvaguardas</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <ul class="plain">
+        @for (g of safeguards(); track g.key) {
+          <li>
+            <mat-icon aria-hidden="true">{{ g.enabled ? 'warning' : 'lock' }}</mat-icon>
+            {{ g.key }}: <strong>{{ g.enabled ? 'HABILITADO' : 'bloqueado' }}</strong>
+          </li>
+        }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header><mat-card-title>Prontidão dos serviços</mat-card-title></mat-card-header>
+    <mat-card-content>
+      @if (unreachable()) {
+        <p class="muted">API inacessível.</p>
+      }
+      <ul class="plain">
+        @for (c of checks(); track c.name) {
+          <li>
+            <mat-icon aria-hidden="true">{{ c.icon }}</mat-icon>
+            {{ c.name }}: <strong>{{ c.text }}</strong>
+            @if (!c.required) { <span class="muted">(informativo)</span> }
+            @if (c.detail) { <span class="muted"> — {{ c.detail }}</span> }
+          </li>
+        }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

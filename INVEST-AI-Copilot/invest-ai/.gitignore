@@ -1,0 +1,43 @@
+# Segredos e ambiente local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Dados, modelos e artefatos fora do Git (spec 17)
+data/
+models/*
+!models/.gitkeep
+backups/
+*.dump
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+
+# IDE / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

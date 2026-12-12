@@ -1,0 +1,12 @@
+# Override opcional para GPU NVIDIA (requer NVIDIA Container Toolkit / Docker Desktop com WSL2 GPU).
+# Uso: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+# O MVP não depende de GPU; desempenho e VRAM devem ser medidos, não presumidos.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

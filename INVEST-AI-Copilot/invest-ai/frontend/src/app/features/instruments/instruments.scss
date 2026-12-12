@@ -1,0 +1,43 @@
+.search {
+  width: min(420px, 100%);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+
+  &.demo {
+    background: #fff4d6;
+    color: #6b4a00;
+  }
+  &.off {
+    background: #eceff1;
+    color: #37474f;
+  }
+}
+
+.muted {
+  color: #5f6368;
+}
+
+.error {
+  color: #8c1d18;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

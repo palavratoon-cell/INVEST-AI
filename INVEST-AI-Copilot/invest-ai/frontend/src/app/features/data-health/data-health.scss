@@ -1,0 +1,25 @@
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: #5f6368;
+}
+
+.error {
+  color: #8c1d18;
+}
+
+ul {
+  padding-left: 18px;
+  margin: 0;
+}

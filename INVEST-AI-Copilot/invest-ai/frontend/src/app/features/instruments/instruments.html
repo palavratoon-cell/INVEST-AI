@@ -1,0 +1,58 @@
+<h1>Empresas e instrumentos</h1>
+
+<mat-form-field class="search">
+  <mat-label>Buscar por ticker ou nome</mat-label>
+  <input matInput type="search" [(ngModel)]="term" (ngModelChange)="onSearch($event)" />
+</mat-form-field>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (page(); as p) {
+  <p class="muted" role="status">{{ p.total }} instrumentos (exibindo {{ p.items.length }}).</p>
+  <div class="table-wrap">
+    <table mat-table [dataSource]="p.items">
+      <ng-container matColumnDef="ticker">
+        <th mat-header-cell *matHeaderCellDef>Ticker</th>
+        <td mat-cell *matCellDef="let i">
+          <strong>{{ i.ticker }}</strong>
+          @if (i.is_demo) { <span class="badge demo">DEMO</span> }
+          @if (!i.is_active) { <span class="badge off">inativo</span> }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Nome / emissor</th>
+        <td mat-cell *matCellDef="let i">{{ i.issuer?.legal_name ?? i.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let i">{{ i.asset_type }}</td>
+      </ng-container>
+      <ng-container matColumnDef="sector">
+        <th mat-header-cell *matHeaderCellDef>Setor</th>
+        <td mat-cell *matCellDef="let i">{{ i.sector ?? '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="source">
+        <th mat-header-cell *matHeaderCellDef>Fonte</th>
+        <td mat-cell *matCellDef="let i">{{ i.source }}</td>
+      </ng-container>
+      <ng-container matColumnDef="last">
+        <th mat-header-cell *matHeaderCellDef>Último candle</th>
+        <td mat-cell *matCellDef="let i">{{ i.last_bar_date ?? 'sem dados' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="chart">
+        <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Gráfico</span></th>
+        <td mat-cell *matCellDef="let i">
+          @if (i.last_bar_date) {
+            <a [routerLink]="['/graficos']" [queryParams]="{ instrument: i.id }" [attr.aria-label]="'Abrir gráfico de ' + i.ticker">
+              <mat-icon aria-hidden="true">candlestick_chart</mat-icon>
+            </a>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+}

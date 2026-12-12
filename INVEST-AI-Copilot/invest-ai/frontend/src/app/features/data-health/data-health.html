@@ -1,0 +1,66 @@
+<h1>Saúde dos dados</h1>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (health(); as h) {
+  <p class="muted" role="status">
+    Posição: {{ fmt(h.as_of) }} — origem dos dados:
+    <strong>{{ h.data_source_mode === 'PROVIDER' ? 'fornecedor' : 'DEMO (sem BRAPI_TOKEN)' }}</strong>
+  </p>
+
+  <div class="grid">
+    @for (p of h.providers; track p.provider) {
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>{{ p.provider }}</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <p>
+            <mat-icon aria-hidden="true">{{ p.configured ? 'key' : 'key_off' }}</mat-icon>
+            {{ p.configured ? 'Configurado' : 'Credencial ausente' }}
+          </p>
+          @if (p.last_run; as r) {
+            <p>
+              <mat-icon aria-hidden="true">{{ statusIcon(r.status) }}</mat-icon>
+              Última execução: <strong>{{ r.status }}</strong> ({{ r.job }}) em {{ fmt(r.started_at) }}
+            </p>
+            <p class="muted">{{ r.records_inserted }} gravados de {{ r.records_seen }}; {{ r.records_rejected }} rejeitados.</p>
+            @if (r.error) { <p class="muted">{{ r.error }}</p> }
+          } @else {
+            <p class="muted">Nenhuma execução registrada.</p>
+          }
+          <p class="muted">Último sucesso: {{ fmt(p.last_success_at) }} · falhas em 24 h: {{ p.failed_runs_24h }}</p>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Cobertura</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p>{{ h.coverage.instruments_total }} instrumentos cadastrados</p>
+        <p>{{ h.coverage.instruments_tracked }} rastreados · {{ h.coverage.with_bars }} com candles</p>
+        <p>
+          <mat-icon aria-hidden="true">{{ h.coverage.stale > 0 ? 'warning' : 'check_circle' }}</mat-icon>
+          {{ h.coverage.stale }} rastreados obsoletos ou sem dados
+        </p>
+        <p>Fila de falhas (DLQ): {{ h.dead_letters }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Qualidade (7 dias)</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p>Erros: {{ h.issues_last_7d['ERROR'] }} · Alertas: {{ h.issues_last_7d['WARNING'] }}</p>
+        <ul>
+          @for (i of h.recent_issues; track $index) {
+            <li>
+              <strong>{{ i.severity }}</strong> {{ i.rule_code }} {{ i.ticker ?? '' }} {{ i.bar_date ?? '' }} — {{ i.message }}
+            </li>
+          } @empty {
+            <li class="muted">Sem ocorrências recentes.</li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+backend/
+data/
+models/
+docs/
+**/node_modules
+frontend/dist
+frontend/.angular
